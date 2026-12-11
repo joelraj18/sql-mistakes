@@ -1,0 +1,21 @@
+{%- comment -%}
+  Two overlapping circles, A (left table) and B (right table).
+  Pass fill=<list of regions to shade>: a = rows only in A, ab = rows that
+  match, b = rows only in B. Pass label=<text read out by screen readers>.
+{%- endcomment -%}
+{%- assign vf = include.fill | join: " " | prepend: " " | append: " " -%}
+<svg class="venn" viewBox="0 0 120 72" role="img" aria-label="{{ include.label | escape }}">
+  {%- if vf contains " a " %}
+  <path class="venn__fill" d="M60 14.09A26 26 0 1 0 60 57.91A26 26 0 0 1 60 14.09Z"/>
+  {%- endif %}
+  {%- if vf contains " ab " %}
+  <path class="venn__fill" d="M60 14.09A26 26 0 0 1 60 57.91A26 26 0 0 1 60 14.09Z"/>
+  {%- endif %}
+  {%- if vf contains " b " %}
+  <path class="venn__fill" d="M60 14.09A26 26 0 1 1 60 57.91A26 26 0 0 0 60 14.09Z"/>
+  {%- endif %}
+  <circle class="venn__ring" cx="46" cy="36" r="26"/>
+  <circle class="venn__ring" cx="74" cy="36" r="26"/>
+  <text class="venn__label" x="9" y="40" text-anchor="middle">A</text>
+  <text class="venn__label" x="111" y="40" text-anchor="middle">B</text>
+</svg>

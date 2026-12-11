@@ -1,0 +1,90 @@
+# The cards in the "Which rows each join keeps" reference, drawn by
+# _includes/joins-diagram.html. A is the left table and B the right one.
+# fill: the shaded regions. a = rows only in A, ab = rows that match, b = rows only in B.
+# Every query here runs on MySQL 8.0.
+
+- id: inner
+  name: Inner join
+  fill: [ab]
+  keeps: Only rows that match in both tables.
+  sql: |
+    SELECT *
+    FROM A
+    JOIN B ON A.id = B.id;
+
+- id: left
+  name: Left join
+  fill: [a, ab]
+  keeps: Every row of A. B's columns are NULL where nothing matches.
+  sql: |
+    SELECT *
+    FROM A
+    LEFT JOIN B ON A.id = B.id;
+
+- id: right
+  name: Right join
+  fill: [ab, b]
+  keeps: Every row of B. A's columns are NULL where nothing matches.
+  sql: |
+    SELECT *
+    FROM A
+    RIGHT JOIN B ON A.id = B.id;
+
+- id: a-only
+  name: Only in A
+  fill: [a]
+  keeps: Rows of A with no match in B.
+  sql: |
+    SELECT *
+    FROM A
+    LEFT JOIN B ON A.id = B.id
+    WHERE B.id IS NULL;
+
+- id: b-only
+  name: Only in B
+  fill: [b]
+  keeps: Rows of B with no match in A.
+  sql: |
+    SELECT *
+    FROM A
+    RIGHT JOIN B ON A.id = B.id
+    WHERE A.id IS NULL;
+  note: >-
+    Fixed: the original says `LEFT JOIN` here. Every row of a left join comes
+    from A, so `A.id IS NULL` can't pick out rows that are only in B, and the
+    query returns nothing.
+
+- id: full
+  name: Full outer join
+  fill: [a, ab, b]
+  keeps: Every row of both tables.
+  sql: |
+    SELECT *
+    FROM A
+    LEFT JOIN B ON A.id = B.id
+    UNION ALL
+    SELECT *
+    FROM A
+    RIGHT JOIN B ON A.id = B.id
+    WHERE A.id IS NULL;
+  note: >-
+    MySQL has no `FULL OUTER JOIN`, so this is the left join plus the rows only
+    in B. PostgreSQL and SQL Server can write `FULL OUTER JOIN B ON A.id = B.id`.
+
+- id: no-match
+  name: Only in one table
+  fill: [a, b]
+  keeps: Rows with no match on the other side.
+  sql: |
+    SELECT *
+    FROM A
+    LEFT JOIN B ON A.id = B.id
+    WHERE B.id IS NULL
+    UNION ALL
+    SELECT *
+    FROM A
+    RIGHT JOIN B ON A.id = B.id
+    WHERE A.id IS NULL;
+  note: >-
+    The original uses `FULL OUTER JOIN` here too. In MySQL, add the "only in A"
+    rows to the "only in B" rows.

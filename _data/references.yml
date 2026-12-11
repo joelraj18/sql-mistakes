@@ -1,0 +1,9 @@
+# Reference material a problem can show under "Reference", by `id`.
+# `include` draws it with that include from _includes/; `image` shows a picture.
+
+- id: sql-joins
+  title: Which rows each join keeps
+  include: joins-diagram.html
+  credit: >-
+    Redrawn from the "SQL Joins" infographic by Fireblaze AI & Data Dynamics,
+    with the fixes for MySQL noted on the cards.

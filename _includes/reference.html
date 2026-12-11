@@ -1,0 +1,23 @@
+{%- comment -%}
+  One entry of a problem's `references`. Pass ref=<that entry>.
+  The entry's id points into _data/references.yml, which says how to show it:
+  `include` draws it with an include, `image` shows a picture.
+{%- endcomment -%}
+{%- assign ref_def = site.data.references | where: "id", include.ref.id | first -%}
+<div class="reference">
+  <h3>{{ ref_def.title }}</h3>
+  {%- if include.ref.note %}
+  <div class="prose">{{ include.ref.note | markdownify }}</div>
+  {%- endif %}
+  {%- if ref_def.include %}
+  {% include {{ ref_def.include }} highlight=include.ref.highlight %}
+  {%- endif %}
+  {%- if ref_def.image %}
+  <figure class="reference__image">
+    <a href="{{ ref_def.image | relative_url }}"><img src="{{ ref_def.image | relative_url }}" alt="{{ ref_def.title | escape }}" loading="lazy"></a>
+  </figure>
+  {%- endif %}
+  {%- if ref_def.credit %}
+  <p class="reference__credit">{{ ref_def.credit }}</p>
+  {%- endif %}
+</div>

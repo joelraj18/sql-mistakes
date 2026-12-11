@@ -1,0 +1,7 @@
+{%- comment -%} Whether a problem is solved yet. Pass problem=<a problem document>. {%- endcomment -%}
+{%- assign oc_last = include.problem.attempts | last -%}
+{%- if oc_last.verdict == "Accepted" -%}
+<span class="verdict verdict--accepted">Accepted on attempt {{ include.problem.attempts.size }}</span>
+{%- else -%}
+<span class="verdict verdict--open">Not solved yet</span>
+{%- endif -%}

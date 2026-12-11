@@ -1,0 +1,38 @@
+title: SQL Mistakes
+description: >-
+  Every wrong attempt at a SQL problem: what was written, why it failed,
+  the fix, and the rule to remember.
+url: https://joelraj18.github.io
+baseurl: /sql-mistakes
+repository: joelraj18/sql-mistakes
+
+# The site has its own layouts and styles, so turn off the theme GitHub Pages
+# adds by default.
+theme: null
+
+markdown: kramdown
+kramdown:
+  input: GFM
+  syntax_highlighter: rouge
+
+# One file per problem in _problems/, served at /problems/<file name>/.
+collections:
+  problems:
+    output: true
+    permalink: /problems/:name/
+
+defaults:
+  - scope:
+      path: ""
+      type: problems
+    values:
+      layout: problem
+
+plugins:
+  - jekyll-seo-tag
+
+exclude:
+  - README.md
+  - Gemfile
+  - Gemfile.lock
+  - vendor

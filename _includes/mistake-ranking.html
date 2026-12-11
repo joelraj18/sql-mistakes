@@ -1,0 +1,72 @@
+{%- comment -%}
+  Mistake types ordered by how often they happened across all problems,
+  most first. Parameters:
+    view   "compact": a short ranked list (home page).
+           "full": each type with its rule and the attempts where it happened.
+    limit  Optional, with view="compact": how many to show.
+{%- endcomment -%}
+{%- assign mr_problems = site.problems | sort: "number" -%}
+{%- assign mr_keys = "" | split: "" -%}
+{%- for mr_type in site.data.mistake_types -%}
+  {%- assign mr_count = 0 -%}
+  {%- for mr_p in mr_problems -%}
+    {%- for mr_a in mr_p.attempts -%}
+      {%- for mr_m in mr_a.mistakes -%}
+        {%- if mr_m.type == mr_type.id -%}{%- assign mr_count = mr_count | plus: 1 -%}{%- endif -%}
+      {%- endfor -%}
+    {%- endfor -%}
+  {%- endfor -%}
+  {%- if mr_count > 0 -%}
+    {%- comment -%}
+      Sort key "1000N|9999-position": sorting by count, then reversing, puts
+      the most frequent first and keeps catalog order between ties.
+    {%- endcomment -%}
+    {%- assign mr_inv = 9999 | minus: forloop.index0 -%}
+    {%- assign mr_key = mr_count | plus: 10000 | append: "|" | append: mr_inv -%}
+    {%- assign mr_keys = mr_keys | push: mr_key -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- assign mr_keys = mr_keys | sort | reverse -%}
+{%- assign mr_limit = include.limit | default: 1000 -%}
+
+{%- if mr_keys.size == 0 %}
+<p class="empty">No mistakes logged yet.</p>
+{%- elsif include.view == "compact" %}
+<ol class="ranking">
+  {%- for mr_key in mr_keys limit: mr_limit %}
+  {%- assign mr_parts = mr_key | split: "|" %}
+  {%- assign mr_i = 9999 | minus: mr_parts[1] %}
+  {%- assign mr_t = site.data.mistake_types[mr_i] %}
+  <li><a href="{{ '/mistakes/' | relative_url }}#{{ mr_t.id }}">{{ mr_t.name }}</a><span class="count">{{ mr_parts[0] | minus: 10000 }}×</span></li>
+  {%- endfor %}
+</ol>
+{%- else %}
+{%- for mr_key in mr_keys %}
+{%- assign mr_parts = mr_key | split: "|" %}
+{%- assign mr_i = 9999 | minus: mr_parts[1] %}
+{%- assign mr_t = site.data.mistake_types[mr_i] %}
+<section class="pattern" id="{{ mr_t.id }}">
+  <h2>{{ mr_t.name }}<span class="count">{{ mr_parts[0] | minus: 10000 }}×</span></h2>
+  <div class="prose">{{ mr_t.rule | markdownify }}</div>
+  <h3 class="pattern__subhead">Where it happened</h3>
+  <ul class="pattern__where">
+    {%- for mr_p in mr_problems %}
+    {%- assign mr_links = "" %}
+    {%- for mr_a in mr_p.attempts %}
+      {%- assign mr_hit = false %}
+      {%- for mr_m in mr_a.mistakes %}
+        {%- if mr_m.type == mr_t.id %}{% assign mr_hit = true %}{% endif %}
+      {%- endfor %}
+      {%- if mr_hit %}
+        {%- capture mr_link %}<a href="{{ mr_p.url | relative_url }}#attempt-{{ forloop.index }}">attempt {{ forloop.index }}</a>{% endcapture %}
+        {%- if mr_links == "" %}{% assign mr_links = mr_link %}{% else %}{% assign mr_links = mr_links | append: ", " | append: mr_link %}{% endif %}
+      {%- endif %}
+    {%- endfor %}
+    {%- if mr_links != "" %}
+    <li><a href="{{ mr_p.url | relative_url }}">{{ mr_p.number }}. {{ mr_p.title }}</a>: {{ mr_links }}</li>
+    {%- endif %}
+    {%- endfor %}
+  </ul>
+</section>
+{%- endfor %}
+{%- endif %}

@@ -1,0 +1,17 @@
+{%- comment -%}
+  A card per join in _data/joins.yml: which rows it keeps, and the query.
+  Pass highlight=<join id> to mark the join a problem uses.
+{%- endcomment -%}
+<ul class="joins">
+  {%- for j in site.data.joins %}
+  <li class="join{% if j.id == include.highlight %} join--here{% endif %}" id="join-{{ j.id }}">
+    {% include venn.html fill=j.fill label=j.keeps %}
+    <h4 class="join__name">{{ j.name }}{% if j.id == include.highlight %} <span class="tag tag--here">This problem</span>{% endif %}</h4>
+    <p class="join__keeps">{{ j.keeps }}</p>
+    {% highlight sql %}{{ j.sql | strip }}{% endhighlight %}
+    {%- if j.note %}
+    <div class="prose join__note">{{ j.note | markdownify }}</div>
+    {%- endif %}
+  </li>
+  {%- endfor %}
+</ul>

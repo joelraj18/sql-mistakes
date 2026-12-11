@@ -1,0 +1,55 @@
+---
+layout: default
+---
+{%- assign problems = site.problems | sort: "number" -%}
+{%- assign total_attempts = 0 -%}
+{%- assign total_mistakes = 0 -%}
+{%- for p in problems -%}
+  {%- assign total_attempts = total_attempts | plus: p.attempts.size -%}
+  {%- for a in p.attempts -%}
+    {%- assign total_mistakes = total_mistakes | plus: a.mistakes.size -%}
+  {%- endfor -%}
+{%- endfor -%}
+<header class="page-head">
+  <h1>SQL Mistakes</h1>
+  <p class="lede">{{ site.description }}</p>
+</header>
+
+<dl class="stats">
+  <div><dt>Problems</dt><dd>{{ problems.size }}</dd></div>
+  <div><dt>Attempts</dt><dd>{{ total_attempts }}</dd></div>
+  <div><dt>Mistakes</dt><dd>{{ total_mistakes }}</dd></div>
+</dl>
+
+<section class="section" aria-labelledby="problems">
+  <h2 id="problems">Problems</h2>
+  <ul class="problem-list">
+    {%- for p in problems %}
+    <li class="problem-card">
+      <h3 class="problem-card__title"><a href="{{ p.url | relative_url }}"><span class="problem-card__num">{{ p.number }}</span> {{ p.title }}</a></h3>
+      <p class="problem-card__meta">
+        {% include outcome.html problem=p %}
+        <span class="chip chip--{{ p.difficulty | slugify }}">{{ p.difficulty }}</span>
+        {%- for topic in p.topics %} <span class="chip">{{ topic }}</span>{% endfor %}
+        <span>{{ p.attempts.size }} {% if p.attempts.size == 1 %}attempt{% else %}attempts{% endif %}</span>
+      </p>
+      {%- capture card_mistakes -%}
+        {%- for t in site.data.mistake_types -%}
+          {%- assign tc = 0 -%}
+          {%- for a in p.attempts -%}{%- for m in a.mistakes -%}{%- if m.type == t.id -%}{%- assign tc = tc | plus: 1 -%}{%- endif -%}{%- endfor -%}{%- endfor -%}
+          {%- if tc > 0 -%}<li>{{ t.name }}{% if tc > 1 %}<span class="count">{{ tc }}×</span>{% endif %}</li>{%- endif -%}
+        {%- endfor -%}
+      {%- endcapture -%}
+      {%- if card_mistakes != "" %}
+      <ul class="problem-card__mistakes">{{ card_mistakes }}</ul>
+      {%- endif %}
+    </li>
+    {%- endfor %}
+  </ul>
+</section>
+
+<section class="section" aria-labelledby="frequent">
+  <h2 id="frequent">Most frequent mistakes</h2>
+  {% include mistake-ranking.html view="compact" limit=5 %}
+  <p class="more"><a href="{{ '/mistakes/' | relative_url }}">All mistake patterns</a></p>
+</section>

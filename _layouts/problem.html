@@ -1,0 +1,84 @@
+---
+layout: default
+---
+{%- comment -%}
+  A problem page, built from the front matter of a file in _problems/.
+  See _templates/problem.md for the fields.
+{%- endcomment -%}
+{%- assign p = page -%}
+<article class="problem">
+  <header class="page-head">
+    <p class="crumbs"><a href="{{ '/' | relative_url }}">Problems</a> <span aria-hidden="true">/</span> {{ p.number }}</p>
+    <h1><span class="problem-num">{{ p.number }}.</span> {{ p.title }}</h1>
+    <ul class="meta">
+      <li>{% include outcome.html problem=p %}</li>
+      <li><span class="chip chip--{{ p.difficulty | slugify }}">{{ p.difficulty }}</span></li>
+      {%- for topic in p.topics %}
+      <li><span class="chip">{{ topic }}</span></li>
+      {%- endfor %}
+      <li><span class="chip">{{ p.dialect }}</span></li>
+      <li><a href="{{ p.leetcode }}">Open on LeetCode</a></li>
+    </ul>
+  </header>
+
+  <section class="section" aria-labelledby="problem">
+    <h2 id="problem">Problem</h2>
+    <div class="prose">
+{{ content }}
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="attempts">
+    <h2 id="attempts">Attempts</h2>
+    <ol class="attempts">
+      {%- comment -%} `seen` collects mistake types as "|type|type|", so a type that shows up again is marked as a repeat. {%- endcomment -%}
+      {%- assign seen = "|" -%}
+      {%- for a in p.attempts %}
+      {% include attempt.html attempt=a number=forloop.index seen=seen %}
+      {%- for m in a.mistakes -%}
+        {%- assign seen = seen | append: m.type | append: "|" -%}
+      {%- endfor -%}
+      {%- endfor %}
+    </ol>
+    {%- assign accepted = p.attempts | where: "verdict", "Accepted" %}
+    {%- if accepted.size == 0 %}
+    <p class="callout">Not solved yet. What went wrong in each attempt, and the fix, get added once it's solved, so they don't give the answer away.</p>
+    {%- endif %}
+  </section>
+
+  {%- if p.solution %}
+  <section class="section" aria-labelledby="solution">
+    <h2 id="solution">Solution</h2>
+    {% highlight sql %}{{ p.solution | strip }}{% endhighlight %}
+    {%- if p.solution_note %}
+    <div class="prose">{{ p.solution_note | markdownify }}</div>
+    {%- endif %}
+  </section>
+  {%- endif %}
+
+  {%- if p.references %}
+  <section class="section" aria-labelledby="reference">
+    <h2 id="reference">Reference</h2>
+    {%- for r in p.references %}
+    {% include reference.html ref=r %}
+    {%- endfor %}
+  </section>
+  {%- endif %}
+
+  {%- if seen != "|" or p.tips %}
+  <section class="section" aria-labelledby="rules">
+    <h2 id="rules">Rules to remember</h2>
+    <ul class="rules">
+      {%- for t in site.data.mistake_types %}
+      {%- capture k %}|{{ t.id }}|{% endcapture %}
+      {%- if seen contains k %}
+      <li><a class="rules__name" href="{{ '/mistakes/' | relative_url }}#{{ t.id }}">{{ t.name }}</a>{{ t.rule | markdownify }}</li>
+      {%- endif %}
+      {%- endfor %}
+      {%- for tip in p.tips %}
+      <li>{{ tip | markdownify }}</li>
+      {%- endfor %}
+    </ul>
+  </section>
+  {%- endif %}
+</article>

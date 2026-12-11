@@ -1,0 +1,43 @@
+# Every mistake in a problem's front matter points at one of these by `id`.
+# `rule` is the habit that prevents it. It shows on problem pages and on the
+# mistake patterns page. Add a new type when no existing one fits.
+
+- id: output-header-as-column
+  name: Output header used as a column
+  rule: >-
+    A column name in the expected output that isn't in the table is an alias.
+    Find the column that holds the data and rename it: `SELECT name AS Employee`.
+
+- id: self-join-without-aliases
+  name: Self-join without aliases
+  rule: >-
+    When a table appears twice, give each copy an alias for the role it plays,
+    like `e` for the employee and `m` for the manager, and say which copy every
+    column comes from.
+
+- id: foreign-key-dot-path
+  name: Foreign key followed with dots
+  rule: >-
+    A foreign key is a join, not a path. `ON e.managerId = m.id` brings in the
+    manager's row, and then anything about the manager is `m.<column>`.
+
+- id: full-outer-join-in-mysql
+  name: FULL OUTER JOIN in MySQL
+  rule: >-
+    MySQL has no `FULL OUTER JOIN`. A question about one table's rows usually
+    needs only a `LEFT JOIN` from that table. For a real full join, take the
+    left join and add the right join's unmatched rows with `UNION ALL`.
+
+- id: null-check-on-wrong-side
+  name: NULL check on the wrong table
+  rule: >-
+    After a `LEFT JOIN`, a row with no match has `NULL` in the right table's
+    columns. To find those rows, test a column from the right table:
+    `WHERE o.customerId IS NULL`.
+
+- id: inner-join-for-missing-rows
+  name: Inner join used to find missing rows
+  rule: >-
+    An inner join drops rows that have no match, so it can never find them.
+    Keep them with a `LEFT JOIN`, then filter with `IS NULL`. In MySQL,
+    `CROSS JOIN … ON` is an inner join.

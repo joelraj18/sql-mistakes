@@ -1,0 +1,53 @@
+{%- comment -%}
+  One attempt card. Parameters:
+    attempt  an entry of the problem's `attempts`
+    number   its position, from 1
+    seen     "|type|type|" of mistake types in earlier attempts, to mark repeats
+{%- endcomment -%}
+{%- assign att = include.attempt -%}
+<li class="attempt" id="attempt-{{ include.number }}">
+  <div class="attempt__head">
+    <h3>Attempt {{ include.number }}</h3>
+    <span class="verdict verdict--{{ att.verdict | slugify }}">{{ att.verdict }}</span>
+  </div>
+  <div class="attempt__grid{% if att.screenshot %} attempt__grid--shot{% endif %}">
+    <div class="attempt__code">
+      {% highlight sql %}{{ att.query | strip }}{% endhighlight %}
+      {%- if att.error %}
+      <p class="result result--error"><span class="result__label">Error</span><code>{{ att.error | strip | xml_escape }}</code></p>
+      {%- endif %}
+      {%- if att.result %}
+      <p class="result {% if att.verdict == 'Accepted' %}result--ok{% else %}result--wrong{% endif %}"><span class="result__label">Result</span>{{ att.result | xml_escape }}</p>
+      {%- endif %}
+    </div>
+    {%- if att.screenshot %}
+    <figure class="shot">
+      <a href="{{ att.screenshot | relative_url }}"><img src="{{ att.screenshot | relative_url }}" alt="LeetCode screenshot of attempt {{ include.number }}: {{ att.verdict }}" width="2000" height="1293" loading="lazy"></a>
+      <figcaption><a href="{{ att.screenshot | relative_url }}">Open screenshot</a></figcaption>
+    </figure>
+    {%- endif %}
+  </div>
+  {%- if att.note %}
+  <div class="prose attempt__note">{{ att.note | markdownify }}</div>
+  {%- endif %}
+  {%- if att.mistakes.size > 0 %}
+  <h4 class="attempt__subhead">What went wrong</h4>
+  <ol class="mistakes">
+    {%- for mk in att.mistakes %}
+    {%- assign mk_type = site.data.mistake_types | where: "id", mk.type | first %}
+    {%- capture mk_key %}|{{ mk.type }}|{% endcapture %}
+    <li class="mistake">
+      <p class="mistake__tags">
+        <a class="tag" href="{{ '/mistakes/' | relative_url }}#{{ mk.type }}">{{ mk_type.name | default: mk.type }}</a>
+        {%- if include.seen contains mk_key %} <span class="tag tag--repeat">Repeat</span>{% endif %}
+      </p>
+      <p class="diff__label diff__label--bad">Wrong</p>
+      <pre class="diff__code diff__code--bad"><code>{{ mk.code | strip | xml_escape }}</code></pre>
+      <div class="prose mistake__why">{{ mk.why | markdownify }}</div>
+      <p class="diff__label diff__label--good">Fix</p>
+      <pre class="diff__code diff__code--good"><code>{{ mk.fix | strip | xml_escape }}</code></pre>
+    </li>
+    {%- endfor %}
+  </ol>
+  {%- endif %}
+</li>

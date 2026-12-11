@@ -1,0 +1,13 @@
+{%- comment -%}
+  Whether a problem is solved, and on which attempt it was first accepted.
+  Pass problem=<a problem document>.
+{%- endcomment -%}
+{%- assign oc_first = 0 -%}
+{%- for oc_a in include.problem.attempts -%}
+  {%- if oc_first == 0 and oc_a.verdict == "Accepted" -%}{%- assign oc_first = forloop.index -%}{%- endif -%}
+{%- endfor -%}
+{%- if oc_first > 0 -%}
+<span class="verdict verdict--accepted">Accepted on attempt {{ oc_first }}</span>
+{%- else -%}
+<span class="verdict verdict--open">Not solved yet</span>
+{%- endif -%}

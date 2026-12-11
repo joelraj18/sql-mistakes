@@ -40,8 +40,8 @@ layout: default
       {%- endfor -%}
       {%- endfor %}
     </ol>
-    {%- assign last_attempt = p.attempts | last %}
-    {%- if last_attempt.verdict != "Accepted" %}
+    {%- assign accepted = p.attempts | where: "verdict", "Accepted" %}
+    {%- if accepted.size == 0 %}
     <p class="callout">Not solved yet. What went wrong in each attempt, and the fix, get added once it's solved, so they don't give the answer away.</p>
     {%- endif %}
   </section>

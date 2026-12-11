@@ -107,6 +107,21 @@ attempts:
       WHERE o.customerId IS NULL
     result: Passed the example case in 137 ms.
 
+  - verdict: Accepted
+    screenshot: /assets/images/problems/0183/attempt-7.webp
+    query: |
+      SELECT c.name as Customers
+      FROM Customers AS c
+      LEFT JOIN Orders AS o
+      ON c.id = o.customerId
+      WHERE o.id IS NULL
+    result: Passed the example case in 94 ms.
+    note: >-
+      Accepted again, this time testing `o.id` instead of `o.customerId`.
+      Either works, because a customer with no order has `NULL` in every `o`
+      column. Test a column that's never `NULL` on a real order, like the
+      primary key `o.id` or the join column `o.customerId`.
+
 solution: |
   SELECT c.name AS Customers
   FROM Customers AS c

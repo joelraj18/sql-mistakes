@@ -21,10 +21,25 @@
       {%- endif %}
     </div>
     {%- if att.screenshot %}
-    <figure class="shot">
-      <a href="{{ att.screenshot | relative_url }}"><img src="{{ att.screenshot | relative_url }}" alt="LeetCode screenshot of attempt {{ include.number }}: {{ att.verdict }}" width="2000" height="1293" loading="lazy"></a>
-      <figcaption><a href="{{ att.screenshot | relative_url }}">Open screenshot</a></figcaption>
-    </figure>
+    <div class="attempt__shots">
+      <figure class="shot">
+        <a href="{{ att.screenshot | relative_url }}"><img src="{{ att.screenshot | relative_url }}" alt="LeetCode screenshot of attempt {{ include.number }}: {{ att.verdict }}" width="2000" height="1293" loading="lazy"></a>
+        <figcaption><a href="{{ att.screenshot | relative_url }}">Open screenshot</a></figcaption>
+      </figure>
+      {%- if att.more_screenshots.size > 0 %}
+      <details class="shots-more">
+        <summary>{{ att.more_screenshots.size }} more screenshot{% if att.more_screenshots.size > 1 %}s{% endif %}</summary>
+        <div class="shots-more__list">
+          {%- for att_shot in att.more_screenshots %}
+          <figure class="shot">
+            <a href="{{ att_shot.src | relative_url }}"><img src="{{ att_shot.src | relative_url }}" alt="LeetCode screenshot of attempt {{ include.number }}: {{ att_shot.caption | escape }}" width="2000" height="1293" loading="lazy"></a>
+            <figcaption>{{ att_shot.caption | escape }}</figcaption>
+          </figure>
+          {%- endfor %}
+        </div>
+      </details>
+      {%- endif %}
+    </div>
     {%- endif %}
   </div>
   {%- if att.note %}

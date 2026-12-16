@@ -256,10 +256,14 @@ div.highlight {
 }
 .attempt__code { display: grid; gap: 10px; min-width: 0; }
 
+.attempt__shots { display: grid; gap: 10px; min-width: 0; }
 .shot { margin: 0; }
 .shot img { border: 1px solid var(--border); border-radius: 8px; }
 .shot a:hover img { border-color: var(--accent); }
 .shot figcaption { margin-top: 6px; font-size: 0.8125rem; }
+.shots-more summary { cursor: pointer; width: fit-content; font-size: 0.8125rem; color: var(--accent); }
+.shots-more__list { display: grid; gap: 12px; margin-top: 10px; }
+.shots-more figcaption { color: var(--muted); }
 
 .result {
   margin: 0; padding: 10px 12px; border-radius: 8px;

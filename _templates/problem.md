@@ -15,6 +15,11 @@ attempts:
   - verdict: Wrong Answer   # Not run, Runtime Error, Wrong Answer, Time Limit Exceeded or Accepted
     # Screenshots go in assets/images/problems/NNNN/.
     screenshot: /assets/images/problems/NNNN/attempt-1.webp
+    # Other screenshots of the same attempt, shown under a toggle below the
+    # first one. Captions are plain text.
+    # more_screenshots:
+    #   - src: /assets/images/problems/NNNN/attempt-1-run-again.webp
+    #     caption: The same query run a second time.
     query: |
       SELECT ...
     # error: "The exact error message"
